@@ -6,47 +6,34 @@ import '../domain/item_model.dart';
 class HomeRepository {
   HomeRepository(this._dio);
 
-  // Retained for live API integration once endpoints are connected.
-  // ignore: unused_field
   final Dio _dio;
 
   Future<List<ItemModel>> fetchItems() async {
     try {
-      // TODO: Replace with live GET /items endpoint.
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final response = await _dio.get<List<dynamic>>(
+        '/todos',
+        queryParameters: const <String, Object>{'_limit': 20},
+      );
 
-      return const <ItemModel>[
-        ItemModel(
-          id: '1',
-          title: 'Configure API base URL',
-          subtitle: 'Pass --dart-define=API_BASE_URL=... at build time.',
-          isCompleted: true,
-        ),
-        ItemModel(
-          id: '2',
-          title: 'Connect auth endpoints',
-          subtitle: 'Replace mock login and /me calls in AuthRepository.',
-        ),
-        ItemModel(
-          id: '3',
-          title: 'Add a new feature module',
-          subtitle: 'Run ./scripts/create_feature.sh <feature_name>.',
-        ),
-        ItemModel(
-          id: '4',
-          title: 'Review BLoC unit tests',
-          subtitle: 'Keep bloc_test coverage green in CI.',
-        ),
-      ];
+      final data = response.data ?? const <dynamic>[];
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map(ItemModel.fromJson)
+          .toList(growable: false);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
   }
 
-  Future<void> toggleItem(String id) async {
+  Future<void> toggleItem(
+    String id, {
+    required bool isCompleted,
+  }) async {
     try {
-      // TODO: Replace with live PATCH /items/$id endpoint.
-      await Future<void>.delayed(const Duration(milliseconds: 250));
+      await _dio.patch<Map<String, dynamic>>(
+        '/todos/$id',
+        data: <String, Object>{'completed': isCompleted},
+      );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_shimmer.dart';
 import '../../auth/presentation/bloc/auth_bloc.dart';
 import '../../auth/presentation/bloc/auth_event.dart';
 import '../../auth/presentation/bloc/auth_state.dart';
@@ -64,7 +65,7 @@ class _HomeView extends StatelessWidget {
         builder: (BuildContext context, HomeState state) {
           if (state.status == HomeStatus.initial ||
               state.status == HomeStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
+            return const _HomeTodoShimmerList();
           }
 
           if (state.status == HomeStatus.failure) {
@@ -94,6 +95,26 @@ class _HomeView extends StatelessWidget {
             );
           }
 
+          if (state.items.isEmpty) {
+            return RefreshIndicator(
+              onRefresh: () async {
+                final bloc = context.read<HomeBloc>();
+                final done = bloc.stream.firstWhere(
+                  (HomeState next) => next != state,
+                );
+                bloc.add(const HomeItemsRefreshed());
+                await done;
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const <Widget>[
+                  SizedBox(height: 160),
+                  Center(child: Text('No todos found.')),
+                ],
+              ),
+            );
+          }
+
           return RefreshIndicator(
             onRefresh: () async {
               final bloc = context.read<HomeBloc>();
@@ -103,33 +124,86 @@ class _HomeView extends StatelessWidget {
               bloc.add(const HomeItemsRefreshed());
               await done;
             },
-            child: ListView.builder(
+            child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.all(12),
               itemCount: state.items.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (BuildContext context, int index) {
                 final item = state.items[index];
-                return CheckboxListTile(
-                  value: item.isCompleted,
-                  onChanged: (_) {
-                    context.read<HomeBloc>().add(HomeItemToggled(item.id));
-                  },
-                  title: Text(
-                    item.title,
-                    style: TextStyle(
-                      decoration: item.isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
+                return Card(
+                  margin: EdgeInsets.zero,
+                  child: CheckboxListTile(
+                    value: item.isCompleted,
+                    onChanged: (_) {
+                      context.read<HomeBloc>().add(HomeItemToggled(item.id));
+                    },
+                    title: Text(
+                      item.title,
+                      style: TextStyle(
+                        decoration: item.isCompleted
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
+                      ),
                     ),
+                    subtitle: Text(item.subtitle),
+                    controlAffinity: ListTileControlAffinity.leading,
                   ),
-                  subtitle: Text(item.subtitle),
-                  controlAffinity: ListTileControlAffinity.leading,
                 );
               },
             ),
           );
         },
       ),
+    );
+  }
+}
+
+class _HomeTodoShimmerList extends StatelessWidget {
+  const _HomeTodoShimmerList();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(12),
+      itemCount: 8,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (BuildContext context, int index) {
+        return Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: AppShimmer(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  const ShimmerBox(width: 24, height: 24, borderRadius: 6),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        ShimmerBox(
+                          width: index.isEven ? double.infinity : 200,
+                          height: 14,
+                          borderRadius: 6,
+                        ),
+                        const SizedBox(height: 8),
+                        const ShimmerBox(
+                          width: 130,
+                          height: 12,
+                          borderRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

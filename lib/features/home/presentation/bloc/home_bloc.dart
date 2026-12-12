@@ -66,13 +66,22 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     final previousItems = state.items;
+    bool? newCompleted;
     final updatedItems = previousItems
         .map(
-          (ItemModel item) => item.id == event.id
-              ? item.copyWith(isCompleted: !item.isCompleted)
-              : item,
+          (ItemModel item) {
+            if (item.id == event.id) {
+              newCompleted = !item.isCompleted;
+              return item.copyWith(isCompleted: newCompleted);
+            }
+            return item;
+          },
         )
         .toList(growable: false);
+
+    if (newCompleted == null) {
+      return;
+    }
 
     emit(
       state.copyWith(
@@ -83,7 +92,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
 
     try {
-      await _homeRepository.toggleItem(event.id);
+      await _homeRepository.toggleItem(
+        event.id,
+        isCompleted: newCompleted!,
+      );
     } on ApiException catch (e) {
       if (isClosed) return;
       emit(

@@ -79,7 +79,7 @@ flutter pub get
 ```
 
 ### 2. Run the App
-The API base URL defaults to `https://api.example.com/v1` and can be overridden at build/run time using `--dart-define`:
+The API base URL defaults to `https://jsonplaceholder.typicode.com` (used by `HomeRepository` for `/todos`) and can be overridden at build/run time using `--dart-define`:
 
 ```bash
 flutter run --dart-define=API_BASE_URL=https://your-api.example.com/v1
@@ -122,8 +122,7 @@ Search for `TODO:` comments in the repositories to replace the mock implementati
    - `restoreSession()` → call your `/me` endpoint and parse `AuthUser.fromJson`.
    - `login()` → call your `/auth/login` endpoint, persist the returned access token with `_tokenStorage.saveToken(...)`, and return the `AuthUser`.
 2. `lib/features/home/data/home_repository.dart`
-   - `fetchItems()` → replace with `GET /items`.
-   - `toggleItem(id)` → replace with `PATCH /items/$id`.
+   - Already wired to JSONPlaceholder (`GET /todos?_limit=20` and `PATCH /todos/:id`). Swap the paths and `ItemModel.fromJson` when connecting your own backend.
 
 ---
 

@@ -14,11 +14,17 @@ class ItemModel extends Equatable {
   final bool isCompleted;
 
   factory ItemModel.fromJson(Map<String, dynamic> json) {
+    final id = json['id']?.toString() ?? '';
+    final userId = json['userId'];
+    final rawSubtitle = json['subtitle'] as String?;
+
     return ItemModel(
-      id: json['id'] as String? ?? '',
+      id: id,
       title: json['title'] as String? ?? '',
-      subtitle: json['subtitle'] as String? ?? '',
-      isCompleted: json['isCompleted'] as bool? ?? false,
+      subtitle: rawSubtitle ??
+          (userId != null ? 'Todo #$id • User #$userId' : 'Todo #$id'),
+      isCompleted:
+          (json['completed'] as bool?) ?? (json['isCompleted'] as bool?) ?? false,
     );
   }
 
@@ -27,7 +33,7 @@ class ItemModel extends Equatable {
       'id': id,
       'title': title,
       'subtitle': subtitle,
-      'isCompleted': isCompleted,
+      'completed': isCompleted,
     };
   }
 

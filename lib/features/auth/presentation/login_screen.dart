@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_loader.dart';
 import 'bloc/auth_bloc.dart';
 import 'bloc/auth_event.dart';
 import 'bloc/auth_state.dart';
@@ -153,13 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           return FilledButton(
                             onPressed: isLoading ? null : _onSubmit,
                             child: isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                ? const AppButtonLoader()
                                 : const Text('Sign In'),
                           );
                         },
